@@ -7,7 +7,7 @@
 
 :root {
   color: #1c3028;
-  background: #eeeee6;
+  background: var(--paper);
   font-family: var(--font-sans);
   font-size: 16px;
   font-synthesis: none;
@@ -27,10 +27,6 @@
 body {
   margin: 0;
   min-width: 0;
-  background:
-    radial-gradient(ellipse at 10% 22%, #f7f2e6 0%, transparent 49%),
-    radial-gradient(ellipse at 90% 80%, #e4ebe0 0%, transparent 46%),
-    #eeeee6;
 }
 
 button, select, input, textarea { font: inherit; }
@@ -48,12 +44,8 @@ main :is(a, button, input, textarea, select) { scroll-margin-block-end: 142px; }
 
 .app-shell {
   position: relative;
-  width: 100%;
-  max-width: var(--compact-width);
   min-height: 100dvh;
-  margin-inline: auto;
   background: var(--paper);
-  box-shadow: 0 0 0 1px #26392d0a, 0 16px 75px #23372b12;
 }
 
 .skip-link {
@@ -113,7 +105,11 @@ main :is(a, button, input, textarea, select) { scroll-margin-block-end: 142px; }
 }
 .avatar:hover { background: #dce7d8; }
 
-.app-main { padding: 23px var(--gutter) calc(164px + env(safe-area-inset-bottom)); }
+.app-main {
+  max-width: var(--compact-width);
+  margin-inline: auto;
+  padding: 23px var(--gutter) calc(164px + env(safe-area-inset-bottom));
+}
 .app-main.no-nav { padding-bottom: calc(32px + env(safe-area-inset-bottom)); }
 
 h1, h2, h3, h4, p { margin: 0; }
@@ -308,11 +304,8 @@ progress::-moz-progress-bar { background: #4c7a5a; border-radius: 100px; }
   position: fixed;
   isolation: isolate;
   z-index: 2;
-  width: 100%;
-  max-width: var(--compact-width);
   inset-inline: 0;
   bottom: 0;
-  margin-inline: auto;
   pointer-events: none;
 }
 .dock-circle { display: none; }
@@ -462,12 +455,6 @@ label.checkbox-label { display: flex; align-items: center; gap: 9px; min-height:
 .auth-actions .notice { margin: 0; }
 
 @media (min-width: 900px) {
-  .app-shell.with-navigation, .app-shell.sign-in-shell {
-    width: calc(100% - 48px);
-    min-height: calc(100dvh - 48px);
-    margin-block: 24px;
-    border-radius: 20px;
-  }
   .app-shell.with-navigation {
     --rail-width: 232px;
     display: grid;
@@ -475,18 +462,14 @@ label.checkbox-label { display: flex; align-items: center; gap: 9px; min-height:
       "header header" auto
       "navigation content" 1fr
       / var(--rail-width) minmax(0, 1fr);
-    max-width: 1344px;
     background: linear-gradient(
       to right,
       #f1f2e9 var(--rail-width),
       var(--paper) var(--rail-width)
     );
   }
-  .app-shell.sign-in-shell { max-width: 1056px; }
-  :is(.with-navigation, .sign-in-shell) .app-header {
-    background: var(--white);
-    border-radius: 20px 20px 0 0;
-  }
+  :is(.with-navigation, .sign-in-shell) .app-header { background: var(--white); }
+  :is(.with-navigation, .sign-in-shell) .app-main { max-width: none; margin-inline: 0; }
   .with-navigation .app-header { grid-area: header; }
   .with-navigation .app-main {
     grid-area: content;
@@ -495,15 +478,19 @@ label.checkbox-label { display: flex; align-items: center; gap: 9px; min-height:
     padding-inline: clamp(24px, 2.25vw, 36px);
     border-inline-start: 1px solid var(--line);
   }
-  .sign-in-shell .app-main { padding: 32px; }
+  .sign-in-shell .app-main.no-nav { padding: clamp(24px, 2.25vw, 36px); }
   .sign-in-shell .auth-screen {
     display: grid;
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
     align-items: center;
     gap: 34px;
   }
-  .sign-in-shell .auth-actions { margin-top: 0; }
-  .sign-in-shell .auth-hero img { aspect-ratio: 3 / 2; max-height: none; }
+  .sign-in-shell .auth-actions {
+    justify-self: center;
+    width: min(100%, 480px);
+    margin-top: 0;
+  }
+  .sign-in-shell .auth-hero img { aspect-ratio: 3 / 2; max-height: min(50dvh, 475px); }
   .sign-in-shell .auth-hero > div { padding: 26px; }
   .with-navigation main :is(a, button, input, textarea, select) { scroll-margin-block-end: 24px; }
   .workspace-dock {
@@ -513,10 +500,7 @@ label.checkbox-label { display: flex; align-items: center; gap: 9px; min-height:
     align-self: start;
     flex-direction: column;
     gap: 16px;
-    width: auto;
-    max-width: none;
     min-width: 0;
-    margin: 0;
     padding: 24px 16px;
     pointer-events: auto;
   }
