@@ -1,0 +1,8 @@
+{
+  "nodeModulesDir": "none",
+  "imports": {
+    "@std/encoding/base64": "jsr:@std/encoding@1.0.10/base64",
+    "@supabase/supabase-js": "npm:@supabase/supabase-js@2.86.2",
+    "zod": "npm:zod@3.25.76"
+  }
+}
