@@ -1,6 +1,6 @@
 # Care Circle
 
-A mobile-first React, Vite and Tailwind web app for family care coordination. Members sign in to manage a shared medication schedule, appointments and care documents. [Open Care Circle](https://care-circle-blond.vercel.app/) · [Product requirements](instructions/PRD.md)
+A mobile-first React, Vite and Tailwind web app for family care coordination. Members sign in to manage a shared medication schedule, appointments and care documents. [Product requirements](instructions/PRD.md)
 
 ## Run locally
 
