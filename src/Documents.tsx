@@ -1,13 +1,11 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { ArrowLeft, ArrowRight, Camera, ChevronRight, FileImage, FileText, ImagePlus, Plus, ScanLine, Trash2 } from 'lucide-react'
+import { ArrowLeft, Camera, ChevronRight, FileImage, FileText, ImagePlus, Plus, ScanLine, Trash2 } from 'lucide-react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { medicationSample, sampleImage } from './demo'
-import { documentTypes, emptyDraft, formatDay, formatTime, instant, type AppointmentDraft, type Circle, type DocumentDraft, type DocumentType, type MedicationDraft } from './model'
+import { documentTypes, emptyDraft, formatDay, formatTime, instant, type AppointmentDraft, type Circle, type DocumentDraft, type DocumentType, type Medication } from './model'
 import { EmptyState, ExplanationCard, Notice, PageTitle } from './ui'
 import { useWorkspace } from './workspace'
 
 export function Documents({ circle }: { circle: Circle }) {
-  const { demo } = useWorkspace()
   return <>
     <PageTitle title="Documents">Care photos, confirmed details and explanations for {circle.elder.name}.</PageTitle>
     {circle.documents.length > 0
@@ -21,9 +19,7 @@ export function Documents({ circle }: { circle: Circle }) {
           <ChevronRight size={20} aria-hidden="true" />
         </Link>
       </li>)}</ul>
-      : <EmptyState title="No documents yet">{demo
-        ? 'Add a sample photo to try the review and save flow.'
-        : 'Add a photo to start your first document review.'}</EmptyState>}
+      : <EmptyState title="No documents yet">Add a photo to start your first document review.</EmptyState>}
   </>
 }
 
@@ -35,9 +31,8 @@ export function DocumentDetail({ circle }: { circle: Circle }) {
     {!document ? <PageTitle title="Document unavailable">Choose a document from this care circle.</PageTitle> : <>
       <PageTitle title={documentTypes[document.type]}>Confirmed {formatDay(document.savedOn, { day: 'numeric', month: 'long', year: 'numeric' })}</PageTitle>
       <div className="document-layout">
-        {(document.source || document.storagePath) && <div className="document-source">
-          {document.source && <img className="source-preview" src={sampleImage} alt="Synthetic medication label showing the medication name, one tablet and 8 PM." />}
-          {document.storagePath && <StoredPhoto key={document.id} circleId={circle.id} path={document.storagePath} />}
+        {document.storagePath && <div className="document-source">
+          <StoredPhoto key={document.id} circleId={circle.id} path={document.storagePath} />
         </div>}
         <div>
           {document.explanation && <ExplanationCard explanation={document.explanation} />}
@@ -64,7 +59,6 @@ function StoredPhoto({ circleId, path }: { circleId: string; path: string }) {
   const [error, setError] = useState('')
 
   useEffect(() => {
-    if (!documentUrl) return
     let cancelled = false
     void documentUrl(circleId, path).then((url) => {
       if (!cancelled) setPhoto(url)
@@ -90,7 +84,7 @@ function validateFile(file: File) {
 }
 
 export function AddDocument({ circle }: { circle: Circle }) {
-  const { demo, confirmDocument, processPhoto } = useWorkspace()
+  const { confirmDocument, processPhoto } = useWorkspace()
   const [draft, setDraft] = useState<DocumentDraft | null>(null)
   const [pickedFile, setPickedFile] = useState<File | null>(null)
   const [preview, setPreview] = useState('')
@@ -100,24 +94,8 @@ export function AddDocument({ circle }: { circle: Circle }) {
   const navigate = useNavigate()
 
   useEffect(() => () => {
-    if (preview.startsWith('blob:')) URL.revokeObjectURL(preview)
+    if (preview) URL.revokeObjectURL(preview)
   }, [preview])
-
-  useEffect(() => {
-    if (!processing || !demo) return
-    const timer = window.setTimeout(() => {
-      setDraft(medicationSample(circle.elder.language))
-      setProcessing(false)
-    }, 500)
-    return () => window.clearTimeout(timer)
-  }, [demo, processing, circle.elder.language])
-
-  function useSample() {
-    setError('')
-    setPreview(sampleImage)
-    setPreviewFailed(false)
-    setProcessing(true)
-  }
 
   function choosePhoto(file?: File) {
     if (!file) return
@@ -126,12 +104,11 @@ export function AddDocument({ circle }: { circle: Circle }) {
     if (issue) return
     setPreview(URL.createObjectURL(file))
     setPreviewFailed(false)
-    if (demo) setDraft(emptyDraft())
-    else setPickedFile(file)
+    setPickedFile(file)
   }
 
   async function extract() {
-    if (!processPhoto || !pickedFile || processing) return
+    if (!pickedFile || processing) return
     const next = emptyDraft()
     setProcessing(true)
     setError('')
@@ -147,23 +124,20 @@ export function AddDocument({ circle }: { circle: Circle }) {
   }
 
   if (processing) return <>
-    <PageTitle title={demo ? 'Preparing the sample' : 'Reading your document'}>{demo
-      ? 'Loading the synthetic label and its example explanation.'
-      : 'Care Circle will open a review so you can check the details against the photo.'}</PageTitle>
+    <PageTitle title="Reading your document">Care Circle will open a review so you can check the details against the photo.</PageTitle>
     <div className="processing" role="status"><ScanLine aria-hidden="true" /> Preparing review…</div>
   </>
 
   if (draft) return <>
     <button type="button" className="back-link text-button" onClick={() => { setDraft(null); setPreview(''); setPreviewFailed(false) }}><ArrowLeft size={18} aria-hidden="true" /> Choose another source</button>
     <PageTitle title="Review document">Compare each detail with the source before adding it to the schedule.</PageTitle>
-    {demo && !draft.source && <Notice>Enter the details from your synthetic document. Photo extraction is unavailable in this preview.</Notice>}
-    {!demo && error && <Notice error>{error}</Notice>}
-    {!demo && draft.registered && draft.confidence === 'manual' && <Notice>Extraction was unavailable. Enter the details manually from the original document.</Notice>}
-    {!demo && draft.confidence === 'low' && <Notice>Some details may be incomplete. Check every field against the original and enter missing details manually.</Notice>}
+    {error && <Notice error>{error}</Notice>}
+    {draft.registered && draft.confidence === 'manual' && <Notice>Extraction was unavailable. Enter the details manually from the original document.</Notice>}
+    {draft.confidence === 'low' && <Notice>Some details may be incomplete. Check every field against the original and enter missing details manually.</Notice>}
     {previewFailed && <Notice>This browser can’t display this photo. Open it in your photo app to enter the details, or choose a JPG or PNG.</Notice>}
     <div className="document-layout">
       {preview && !previewFailed && <div className="document-source">
-        <img className="source-preview" src={preview} alt={draft.source ? 'Synthetic label with a single 8 PM dose.' : 'Selected document photo'} onError={() => setPreviewFailed(true)} />
+        <img className="source-preview" src={preview} alt="Selected document photo" onError={() => setPreviewFailed(true)} />
       </div>}
       <ReviewForm draft={draft} setDraft={setDraft} onConfirm={async (reviewed) => {
         await confirmDocument(circle.id, reviewed)
@@ -200,14 +174,8 @@ export function AddDocument({ circle }: { circle: Circle }) {
     </section>
     {error && <Notice error>{error}</Notice>}
     <div className="list-stack upload-alternatives">
-      {demo && <button className="document-row" type="button" onClick={useSample}>
-        <span className="item-icon"><ScanLine size={21} aria-hidden="true" /></span>
-        <span className="grow min-w-0"><strong>Try a sample label</strong><span>Review a prefilled extraction and translation.</span></span>
-        <ArrowRight size={19} aria-hidden="true" />
-      </button>}
       <button type="button" className="text-button manual-link" onClick={() => setDraft(emptyDraft())}>Enter details manually <ChevronRight size={18} aria-hidden="true" /></button>
     </div>
-    {demo && <Notice>Use synthetic documents only. Photos stay in this tab during review. With live processing, Care Circle will send the selected photo to OpenAI to extract and explain its contents.</Notice>}
   </>
 }
 
@@ -228,7 +196,7 @@ function ReviewForm({ draft, setDraft, onConfirm }: {
     setError('')
   }
 
-  function updateMedication(id: string, values: Partial<MedicationDraft>) {
+  function updateMedication(id: string, values: Partial<Medication>) {
     edit({ medications: draft.medications.map((medication) => medication.id === id ? { ...medication, ...values } : medication) })
   }
 

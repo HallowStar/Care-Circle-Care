@@ -20,7 +20,7 @@ function storeSelected(id: string) {
   }
 }
 
-export function useLiveWorkspace(configured: boolean, enabled: boolean, day: string) {
+export function useLiveWorkspace(configured: boolean, day: string) {
   const [api, setApi] = useState<Api | null>(null)
   const [userId, setUserId] = useState<string | null | undefined>(undefined)
   const [profiles, setProfiles] = useState<ProfileState | null>(null)
@@ -31,7 +31,7 @@ export function useLiveWorkspace(configured: boolean, enabled: boolean, day: str
   const [profileRevision, setProfileRevision] = useState(0)
   const [attempt, setAttempt] = useState(0)
 
-  const circles = enabled && profiles?.userId === userId ? profiles?.profiles : undefined
+  const circles = profiles?.userId === userId ? profiles?.profiles : undefined
   const profile = circles?.find(({ id }) => id === selected) ?? circles?.[0]
   const scope = `${userId}:${profile?.id}:${day}`
   const active = snapshot?.scope === scope ? snapshot.circle : null
@@ -61,7 +61,7 @@ export function useLiveWorkspace(configured: boolean, enabled: boolean, day: str
   }, [configured, attempt])
 
   useEffect(() => {
-    if (!enabled || !api || !userId) return
+    if (!api || !userId) return
     let cancelled = false
     void api.loadProfiles().then((values) => {
       if (!cancelled) {
@@ -72,10 +72,10 @@ export function useLiveWorkspace(configured: boolean, enabled: boolean, day: str
       if (!cancelled) setError('Your care circles could not load. Try again.')
     })
     return () => { cancelled = true }
-  }, [enabled, api, userId, attempt, profileRevision])
+  }, [api, userId, attempt, profileRevision])
 
   useEffect(() => {
-    if (!enabled || !api || !profile || !userId) return
+    if (!api || !profile || !userId) return
     let cancelled = false
     void api.loadCircle(profile, day).then((circle) => {
       if (!cancelled) {
@@ -89,12 +89,12 @@ export function useLiveWorkspace(configured: boolean, enabled: boolean, day: str
       }
     })
     return () => { cancelled = true }
-  }, [enabled, api, profile, userId, day, scope, revision, attempt])
+  }, [api, profile, userId, day, scope, revision, attempt])
 
   const circleId = profile?.id
   const role = profile?.role
   useEffect(() => {
-    if (!enabled || !api?.supabase || !circleId || !userId) return
+    if (!api?.supabase || !circleId || !userId) return
     const client = api.supabase
     const refresh = () => setRevision((value) => value + 1)
     const filter = `circle_id=eq.${circleId}`
@@ -110,10 +110,9 @@ export function useLiveWorkspace(configured: boolean, enabled: boolean, day: str
       window.removeEventListener('focus', refresh)
       void client.removeChannel(channel)
     }
-  }, [enabled, api, circleId, role, userId])
+  }, [api, circleId, role, userId])
 
   const actions: WorkspaceActions | null = api && userId ? {
-    demo: false,
     async selectCircle(id) {
       setSelected(id)
       storeSelected(id)

@@ -49,7 +49,6 @@ interface MedicationRow {
   name: string
   dose: string
   instructions: string
-  start_date: string
   medication_times: { time_of_day: string }[]
 }
 
@@ -90,8 +89,8 @@ export async function loadCircle(profile: CircleProfile, day: string): Promise<C
   ])
   const nameOf = (userId: string | null) => members.find((member) => member.id === userId)?.name ?? 'Caregiver'
   const circle: Circle = {
-    ...profile, members, medications: [], appointments: [], documents: [], completions: {},
-    serverDoses: doses.flatMap((row) => row.medications ? [{
+    ...profile, members, appointments: [], documents: [],
+    doses: doses.flatMap((row) => row.medications ? [{
       id: row.id, time: localTime(row.scheduled_for).time, status: row.status,
       medication: row.medications,
       completion: row.completed_at ? { by: nameOf(row.completed_by), at: row.completed_at } : undefined,
@@ -100,7 +99,7 @@ export async function loadCircle(profile: CircleProfile, day: string): Promise<C
   if (!details) return circle
   const medications = details.medications.map((row): Medication & { documentId: string | null } => ({
     id: row.id, documentId: row.document_id, name: row.name, dose: row.dose, instructions: row.instructions,
-    activeFrom: row.start_date, times: row.medication_times.map(({ time_of_day }) => time_of_day.slice(0, 5)).sort(),
+    times: row.medication_times.map(({ time_of_day }) => time_of_day.slice(0, 5)).sort(),
   }))
   const appointments = details.appointments.map((row): Appointment & { documentId: string | null } => ({
     id: row.id, documentId: row.document_id, title: row.title, location: row.location, notes: row.notes,
@@ -108,7 +107,7 @@ export async function loadCircle(profile: CircleProfile, day: string): Promise<C
   }))
   circle.appointments = appointments
   circle.documents = details.documents.map((row): SavedDocument => ({
-    id: row.id, type: row.doc_type, source: null, confidence: 'manual',
+    id: row.id, type: row.doc_type, confidence: 'manual',
     savedOn: currentDay(new Date(row.confirmed_at ?? row.created_at)),
     storagePath: row.storage_path ?? undefined,
     explanation: explanation(row.summary_en, row.summary_translated, row.summary_language),
@@ -121,7 +120,7 @@ export async function loadCircle(profile: CircleProfile, day: string): Promise<C
 async function loadCaregiverDetails(id: string) {
   const db = client()
   const [medications, appointments, documents] = await Promise.all([
-    db.from('medications').select('id,document_id,name,dose,instructions,start_date,medication_times(time_of_day)')
+    db.from('medications').select('id,document_id,name,dose,instructions,medication_times(time_of_day)')
       .eq('circle_id', id).returns<MedicationRow[]>(),
     db.from('appointments').select('id,document_id,title,starts_at,location,notes,escort_user_id')
       .eq('circle_id', id).order('starts_at').returns<AppointmentRow[]>(),

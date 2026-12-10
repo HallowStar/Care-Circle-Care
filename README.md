@@ -1,24 +1,17 @@
 # Care Circle
 
-A mobile-first React, Vite and Tailwind frontend for family care coordination. The product scope and backend architecture are in the [PRD](instructions/PRD.md).
+A mobile-first React, Vite and Tailwind web app for family care coordination. Members sign in to manage a shared medication schedule, appointments and care documents. [Open Care Circle](https://care-circle-blond.vercel.app/) · [Product requirements](instructions/PRD.md)
 
 ## Run locally
 
-Use Node 20.19+ or 22.12+.
+Use Node 20.19+ or 22.12+. Copy `.env.example` to `.env.local` and set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` for your Supabase project.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Use the URL Vite prints. Without Supabase configuration, the app opens a synthetic care circle.
-
-1. Open **Today → Add document → Try a sample label**.
-2. Check the source and the preferred-language explanation. Edit the fields if needed, then check the confirmation box and save.
-3. Open **Circle → Try helper view** in a second tab. Mark the sample dose **Given** and watch Today update in the first tab.
-4. Open **Documents** to revisit a confirmed explanation or **Appointments** to claim a visit.
-
-Camera and gallery files stay in memory during review and open the manual-entry path. The sample label has a canned extraction in English, Mandarin, Malay and Tamil. Use synthetic data only. Schedule and profile changes persist in browser storage and sync across tabs on the same origin and browser profile.
+Open the URL Vite prints, then sign in with Google or an email magic link. Create a care circle or join one through an invitation.
 
 ## Supabase backend
 

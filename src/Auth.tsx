@@ -15,11 +15,7 @@ function GoogleIcon() {
   </svg>
 }
 
-export default function Auth({ enterDemo, enterLive, returnToInvite }: {
-  enterDemo: () => void
-  enterLive: () => void
-  returnToInvite: boolean
-}) {
+export default function Auth({ returnToInvite }: { returnToInvite: boolean }) {
   const [user, setUser] = useState<User | null>(null)
   const [loading, setLoading] = useState(authConfigured)
   const [busy, setBusy] = useState(false)
@@ -62,7 +58,6 @@ export default function Auth({ enterDemo, enterLive, returnToInvite }: {
   async function signIn(event?: FormEvent) {
     event?.preventDefault()
     if (!supabase || busy) return
-    enterLive()
     setBusy(true)
     setError('')
     setSent(false)
@@ -106,23 +101,21 @@ export default function Auth({ enterDemo, enterLive, returnToInvite }: {
       {loading ? <p role="status">Checking your session…</p> : user ? <>
         <h2>You’re signed in</h2>
         <p>{user.email}</p>
-        <Link className="button primary w-full" to={returnToInvite ? '/join' : '/today'} onClick={enterLive}>
+        <Link className="button primary w-full" to={returnToInvite ? '/join' : '/today'}>
           {returnToInvite ? 'Continue to invitation' : 'Open your care circle'} <ArrowRight size={17} aria-hidden="true" />
         </Link>
         <button type="button" className="button secondary w-full" onClick={() => void signOut()} disabled={busy}>Sign out</button>
-      </> : <>
+      </> : !authConfigured ? <Notice error>Sign-in is unavailable. Contact the site administrator.</Notice> : <>
         <h2>Sign in to Care Circle</h2>
-        {!authConfigured && <Notice>Sign-in needs a Supabase project. You can explore the sample care circle below.</Notice>}
-        <button className="button google-button w-full" type="button" onClick={() => void signIn()} disabled={busy || !authConfigured || googleAvailable === false}><GoogleIcon /> Continue with Google</button>
+        <button className="button google-button w-full" type="button" onClick={() => void signIn()} disabled={busy || googleAvailable === false}><GoogleIcon /> Continue with Google</button>
         {googleAvailable === false && <p>Google sign-in is unavailable for this workspace. You can use an email link.</p>}
         <form onSubmit={signIn} className="field-stack">
-          <label>Email address<input type="email" required autoComplete="email" value={email} disabled={!authConfigured} onChange={(event) => setEmail(event.target.value)} /></label>
-          <button className="button secondary w-full" type="submit" disabled={busy || !authConfigured}><Mail size={18} aria-hidden="true" /> Send magic link</button>
+          <label>Email address<input type="email" required autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} /></label>
+          <button className="button secondary w-full" type="submit" disabled={busy}><Mail size={18} aria-hidden="true" /> Send magic link</button>
         </form>
         {sent && <p role="status">Check your email for a sign-in link.</p>}
       </>}
       {error && <Notice error>{error}</Notice>}
-      <Link className={`button ${authConfigured ? 'secondary' : 'primary'} w-full`} to="/today" onClick={enterDemo}>Open demo circle <ArrowRight size={17} aria-hidden="true" /></Link>
     </div>
   </div>
 }

@@ -1,14 +1,13 @@
 import { useState, type FormEvent } from 'react'
-import { ArrowLeft, ChevronRight, HeartHandshake, LogIn, Plus, UsersRound } from 'lucide-react'
+import { ArrowLeft, ChevronRight, LogIn, Plus, UsersRound } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
-import { defaultElder } from './demo'
 import { InviteForm } from './Invites'
 import { currentDay, languages, type Circle, type CircleProfile, type Elder, type Language } from './model'
 import { Notice, PageTitle } from './ui'
 import { useWorkspace } from './workspace'
 
 export function CircleSettings({ circle, circles }: { circle: Circle; circles: CircleProfile[] }) {
-  const { demo, selectCircle, createInvite } = useWorkspace()
+  const { selectCircle, createInvite } = useWorkspace()
   return <>
     <PageTitle title="Your care circle">Manage the elder profile and see who’s helping.</PageTitle>
     {circles.length > 1 && <label className="circle-select">Active circle
@@ -17,7 +16,7 @@ export function CircleSettings({ circle, circles }: { circle: Circle; circles: C
       </select>
     </label>}
     <div className="circle-layout">
-      {(demo || circle.role === 'owner') ? <ProfileForm key={circle.id} circle={circle} /> :
+      {circle.role === 'owner' ? <ProfileForm key={circle.id} circle={circle} /> :
         <section className="profile-form"><h2>Elder profile</h2>
           <p>{circle.elder.name} · {languages[circle.elder.language]}</p>
           {circle.elder.notes && <p>{circle.elder.notes}</p>}
@@ -31,15 +30,11 @@ export function CircleSettings({ circle, circles }: { circle: Circle; circles: C
             </li>)}
           </ul>
         </section>
-        {circle.role === 'owner' && createInvite && <InviteForm key={circle.id} create={(role) => createInvite(circle.id, role)} />}
+        {circle.role === 'owner' && <InviteForm key={circle.id} create={(role) => createInvite(circle.id, role)} />}
         <div className="list-stack circle-actions">
           <Link to="/circles/new" className="document-row">
             <span className="item-icon"><Plus size={21} aria-hidden="true" /></span><strong className="grow">Create another circle</strong><ChevronRight size={19} aria-hidden="true" />
           </Link>
-          {demo && circle.members.some((member) => member.role === 'helper') && <Link to="/helper" className="document-row">
-            <span className="item-icon"><HeartHandshake size={21} aria-hidden="true" /></span>
-            <span className="grow"><strong>Try helper view</strong><span>Open Rina’s daily dose checklist.</span></span><ChevronRight size={19} aria-hidden="true" />
-          </Link>}
           <Link to="/sign-in" className="document-row">
             <span className="item-icon"><LogIn size={21} aria-hidden="true" /></span><strong className="grow">Account and sign-in</strong><ChevronRight size={19} aria-hidden="true" />
           </Link>
@@ -50,9 +45,8 @@ export function CircleSettings({ circle, circles }: { circle: Circle; circles: C
 }
 
 export function CreateCircle() {
-  const { demo } = useWorkspace()
   return <>
-    <Link className="back-link text-button" to={demo ? '/circle' : '/sign-in'}><ArrowLeft size={18} aria-hidden="true" /> {demo ? 'Circle settings' : 'Account'}</Link>
+    <Link className="back-link text-button" to="/sign-in"><ArrowLeft size={18} aria-hidden="true" /> Account</Link>
     <PageTitle title="Create a care circle">Add the person your family is caring for.</PageTitle>
     <ProfileForm />
   </>
@@ -61,7 +55,7 @@ export function CreateCircle() {
 function ProfileForm({ circle }: { circle?: Circle }) {
   const { saveProfile, createCircle } = useWorkspace()
   const [title, setTitle] = useState(circle?.title ?? '')
-  const [elder, setElder] = useState(circle?.elder ?? defaultElder)
+  const [elder, setElder] = useState<Elder>(circle?.elder ?? { name: '', birthDate: '', language: 'en', notes: '' })
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState('')
   const [error, setError] = useState('')

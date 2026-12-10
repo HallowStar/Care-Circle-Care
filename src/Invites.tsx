@@ -88,10 +88,9 @@ export function InviteForm({ create }: { create: (role: InviteRole) => Promise<s
   </form>
 }
 
-export function JoinInvite({ accept, signedIn, enterLive }: {
+export function JoinInvite({ accept, signedIn }: {
   accept?: (token: string) => Promise<void>
   signedIn: boolean | undefined
-  enterLive: () => void
 }) {
   const { hash } = useLocation()
   const navigate = useNavigate()
@@ -107,7 +106,6 @@ export function JoinInvite({ accept, signedIn, enterLive }: {
     try {
       await accept(token)
       rememberInvite(null)
-      enterLive()
       navigate('/today', { replace: true, state: { notice: 'You joined the care circle.' } })
     } catch (cause) {
       const invalid = typeof cause === 'object' && cause !== null && 'code' in cause && cause.code === '22023'

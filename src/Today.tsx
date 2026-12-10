@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { ArrowRight, CalendarDays, Check, CheckCircle2, ChevronRight, Clock3, HeartHandshake, Pill, TriangleAlert } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { currentDay, formatDay, formatTime, instant, todaysDoses, upcomingAppointments, TIME_ZONE, type Appointment, type Circle } from './model'
+import { currentDay, formatDay, formatTime, instant, upcomingAppointments, TIME_ZONE, type Appointment, type Circle } from './model'
 import { EmptyState, PageTitle } from './ui'
 import { useWorkspace } from './workspace'
 
@@ -53,7 +53,7 @@ export function Today({ circle, now, helper = false }: { circle: Circle; now: Da
   const [pending, setPending] = useState<string | null>(null)
   const [status, setStatus] = useState('')
   const day = currentDay(now)
-  const doses = todaysDoses(circle, day)
+  const { doses } = circle
   const completed = doses.filter((dose) => dose.status === 'given').length
   const times = [...new Set(doses.map((dose) => dose.time))]
   const appointments = upcomingAppointments(circle, now)
@@ -64,7 +64,7 @@ export function Today({ circle, now, helper = false }: { circle: Circle; now: Da
   async function complete(id: string, name: string) {
     setPending(id)
     try {
-      await markGiven(circle.id, id, helper)
+      await markGiven(circle.id, id)
       setStatus(`${name} marked given.`)
     } catch {
       setStatus('The dose could not be updated. Try again.')

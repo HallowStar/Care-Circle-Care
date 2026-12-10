@@ -38,7 +38,6 @@ export interface Medication {
   dose: string
   times: string[]
   instructions: string
-  activeFrom: string
 }
 
 export interface Appointment {
@@ -57,16 +56,14 @@ export interface Explanation {
   language: Language
 }
 
-export type MedicationDraft = Omit<Medication, 'activeFrom'>
 export type AppointmentDraft = Omit<Appointment, 'escort'>
 
 export interface DocumentDraft {
   id: string
   type: DocumentType
-  medications: MedicationDraft[]
+  medications: Medication[]
   appointments: AppointmentDraft[]
   explanation: Explanation | null
-  source: 'medication' | null
   confidence: 'high' | 'medium' | 'low' | 'manual'
   registered?: boolean
 }
@@ -90,11 +87,9 @@ export interface Circle {
   elder: Elder
   role: Role
   members: Participant[]
-  medications: Medication[]
   appointments: Appointment[]
   documents: SavedDocument[]
-  completions: Record<string, { by: string; at: string }>
-  serverDoses?: Dose[]
+  doses: Dose[]
 }
 
 export type CircleProfile = Pick<Circle, 'id' | 'title' | 'elder' | 'role'>
@@ -119,17 +114,6 @@ export function dayOffset(day: string, offset: number) {
   return currentDay(date)
 }
 
-export function todaysDoses(circle: Circle, day: string): Dose[] {
-  return circle.serverDoses ?? circle.medications
-    .filter((medication) => medication.activeFrom <= day)
-    .flatMap((medication) => medication.times.map((time): Dose => {
-      const id = `${medication.id}:${day}:${time}`
-      const completion = circle.completions[id]
-      return { id, time, medication, status: completion ? 'given' : 'pending', completion }
-    }))
-    .sort((a, b) => a.time.localeCompare(b.time))
-}
-
 export function upcomingAppointments(circle: Circle, now: Date) {
   return circle.appointments
     .filter((appointment) => instant(appointment.date, appointment.time) >= now)
@@ -139,6 +123,6 @@ export function upcomingAppointments(circle: Circle, now: Date) {
 export function emptyDraft(): DocumentDraft {
   return {
     id: crypto.randomUUID(), type: 'other', explanation: null,
-    medications: [], appointments: [], source: null, confidence: 'manual',
+    medications: [], appointments: [], confidence: 'manual',
   }
 }

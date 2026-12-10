@@ -78,7 +78,7 @@ main :is(a, button, input, textarea, select) { scroll-margin-block-end: 142px; }
   border-bottom: 1px solid var(--line);
 }
 
-.wordmark, .header-actions { display: flex; align-items: center; gap: 10px; }
+.wordmark { display: flex; align-items: center; gap: 10px; }
 .wordmark {
   min-height: 48px;
   color: var(--ink);
@@ -99,7 +99,6 @@ main :is(a, button, input, textarea, select) { scroll-margin-block-end: 142px; }
   position: relative;
 }
 .brand-icon span { position: absolute; width: 4px; height: 4px; background: currentColor; border-radius: 50%; top: 15px; }
-.demo-label { color: var(--muted); font-size: .8125rem; font-weight: 560; white-space: nowrap; }
 .avatar {
   min-width: 48px;
   min-height: 48px;
